@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raphumi Vods</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- DESIGN SYSTEM (Suporta transições suaves de tema) --- */
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-hover: #27272a;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #ffffff;
+      --accent-fg: #000000;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+      --radius: 8px;
+      --radius-sm: 4px;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.light-theme {
+      --bg: #faf8ff;
+      --surface: #ffffff;
+      --surface-hover: #f3edff;
+      --border: #e6def2;
+      --border-hover: #d3c4eb;
+      --text: #1b1429;
+      --muted: #7f7199;
+      --accent: #7c3aed; 
+      --accent-fg: #ffffff;
+      --danger: #e11d48;
+      --danger-bg: rgba(225, 29, 72, 0.08);
+      --focus-ring: rgba(124, 58, 237, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); transition: var(--transition); }
+    body { font-family: var(--font-sans); min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; background-color: var(--bg); color: var(--text); transition: var(--transition); }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    ::selection { background: var(--focus-ring, rgba(255, 255, 255, 0.2)); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+
+    .app { max-width: 1400px; margin: 0 auto; padding: 0 24px; width: 100%; display: flex; flex-direction: column; flex: 1; }
+    
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+      transition: var(--transition);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 32px; height: 32px; background: var(--text); border-radius: var(--radius-sm);
+      display: grid; place-items: center; color: var(--bg); transition: var(--transition);
+    }
+    .brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-text p { font-size: 13px; color: var(--muted); }
+
+    .search { position: relative; flex: 1; max-width: 400px; }
+    .search input {
+      width: 100%; padding: 10px 16px 10px 40px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text); font-size: 14px; transition: var(--transition);
+    }
+    .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring, rgba(255,255,255,0.1)); outline: none; }
+    .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); transition: var(--transition); }
+
+    .session { display: flex; align-items: center; gap: 12px; }
+    .session-info { text-align: right; }
+    .session-info span { display: block; font-size: 14px; font-weight: 500; }
+    .session-info small { color: var(--muted); font-size: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: var(--transition); border: 1px solid transparent; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.2); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .content { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: start; padding-bottom: 40px; }
+    
+    .panel-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .panel-header h2 { font-size: 16px; font-weight: 600; }
+    
+    .section { margin-bottom: 32px; }
+    .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;}
+    
+    .pill-list { display: flex; flex-direction: column; gap: 4px; }
+    .chip {
+      background: transparent; border: none; color: var(--muted); text-align: left; padding: 8px 12px;
+      border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; transition: var(--transition); display: flex; justify-content: space-between; align-items: center;
+    }
+    .chip:hover { background: var(--surface-hover); color: var(--text); }
+    .chip.active { background: var(--surface-hover); color: var(--text); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 9px; }
+    .chip .count { font-size: 12px; opacity: 0.5; }
+
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--text); }
+    .input, .textarea, .select {
+      width: 100%; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text); outline: none; transition: var(--transition);
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring, rgba(255,255,255,0.1)); }
+    .select:disabled { opacity: 0.6; cursor: not-allowed; background: var(--surface-hover); }
+    .textarea { resize: vertical; min-height: 100px; }
+
+    .grid-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; transition: var(--transition); }
+    .sorts { display: flex; gap: 16px; }
+    .sort-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; transition: var(--transition); }
+    .sort-btn:hover { color: var(--text); }
+    .sort-btn.active { color: var(--text); font-weight: 600; }
+
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+    
+    .card { cursor: pointer; transition: transform 0.2s ease, var(--transition); display: flex; flex-direction: column; gap: 12px; }
+    .card:hover { transform: translateY(-4px); }
+    .card:hover .thumb { border-color: var(--border-hover); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    .card:hover .thumb img { transform: scale(1.05); }
+    .thumb { aspect-ratio: 16/9; background: var(--surface); border-radius: var(--radius); overflow: hidden; position: relative; border: 1px solid var(--border); transition: var(--transition); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .thumb .fallback { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); transition: var(--transition); }
+    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.84); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: var(--radius-sm); font-weight: 600; letter-spacing: 0.02em; }
+    
+    .card-body { padding: 0 4px; display: flex; flex-direction: column; gap: 4px; }
+    .title { font-size: 15px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .category { font-size: 13px; color: var(--muted); }
+    .date { font-size: 13px; color: var(--muted); }
+
+    .empty { grid-column: 1 / -1; padding: 80px 20px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius); transition: var(--transition); background: var(--surface); }
+    .empty h3 { font-size: 18px; margin-bottom: 8px; font-weight: 500; }
+    .empty p { color: var(--muted); font-size: 14px; max-width: 400px; margin: 0 auto; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.3s ease; display: flex;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); opacity: 1; }
+    
+    .modal {
+      width: 100%; max-width: 600px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(0.95) translateY(20px); opacity: 0;
+    }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: var(--transition); background: var(--surface); }
+    .modal-header h3 { font-size: 18px; font-weight: 600; }
+    .close { background: transparent; border: none; color: var(--muted); font-size: 24px; cursor: pointer; transition: var(--transition); }
+    .close:hover { color: var(--text); transform: scale(1.1); }
+    .modal-body { padding: 24px; overflow-y: auto; }
+    .modal-footer { padding: 20px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; transition: var(--transition); background: var(--surface); }
+
+    .auth-gate .modal { max-width: 450px; }
+    .auth-intro { text-align: center; margin-bottom: 24px; }
+    .auth-badge { width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center; background: var(--surface-hover); border-radius: 50%; color: var(--text); border: 1px solid var(--border); transition: var(--transition); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+    .auth-badge svg { width: 24px; height: 24px; }
+    .auth-title { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .auth-copy { color: var(--muted); font-size: 14px; }
+    
+    .tabs { display: flex; background: var(--surface-hover); border-radius: var(--radius); padding: 4px; margin-bottom: 24px; transition: var(--transition); gap: 4px; }
+    .tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--muted); transition: var(--transition); }
+    .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .drop { border: 1px dashed var(--border); border-radius: var(--radius); padding: 32px 24px; text-align: center; cursor: pointer; transition: var(--transition); position: relative; background: var(--surface); }
+    .drop:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .drop strong { display: block; font-size: 14px; margin-top: 12px; font-weight: 600; color: var(--text); }
+    .drop span { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    
+    #playerModal .modal { max-width: 960px; }
+    .player-wrap { display: flex; flex-direction: column; gap: 20px; }
+    .player video { width: 100%; aspect-ratio: 16/9; background: #000; outline: none; border-bottom: 1px solid var(--border); }
+    .player-info h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .player-meta { font-size: 14px; color: var(--muted); display: flex; gap: 12px; margin-bottom: 16px; }
+    .player-desc { font-size: 15px; line-height: 1.6; color: var(--text); }
+
+    .toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 12px; }
+    .toast { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 14px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 500; animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: var(--transition); display: flex; align-items: center; gap: 10px; }
+    .toast::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.error::before { background-color: var(--danger); }
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.success::before { background-color: #10b981; }
+    
+    @keyframes slideUp { from { transform: translateY(20px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+    .hide-visually { display: none !important; }
+
+    @media (max-width: 900px) {
+      .content { grid-template-columns: 1fr; gap: 24px; }
+      .app { padding: 0 16px; }
+      .search { display: none; }
+      
+      .topbar { padding: 16px 0; margin-bottom: 20px; gap: 12px; }
+      .brand-text p { display: none; }
+
+      .sidebar .section { margin-bottom: 16px; }
+      .sidebar .section-title { font-size: 11px; margin-bottom: 8px; }
+      .sidebar .pill-list { 
+        flex-direction: row; 
+        overflow-x: auto; 
+        gap: 8px; 
+        padding-bottom: 8px; 
+        -webkit-overflow-scrolling: touch; 
+      }
+      .sidebar .pill-list::-webkit-scrollbar { display: none; }
+      .sidebar .chip { 
+        display: inline-flex; 
+        flex: 0 0 auto; 
+        padding: 8px 16px; 
+        font-size: 13px; 
+        white-space: nowrap; 
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 1px solid var(--border); 
+      }
+      .sidebar .chip.active { background: var(--surface-hover); border-color: var(--accent); }
+
+      .creator-only, .manager-only { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+      
+      .video-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+      .grid-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+      .grid-toolbar .sorts { width: 100%; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; }
+      .sort-btn { font-size: 13px; }
+
+      .modal { max-height: 95vh; }
+      .modal-body { padding: 16px; }
+      .modal-footer { padding: 16px 20px; }
+      #uploadModal .modal-body > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important; gap: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"></path></svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="brandTitle">Raphumi</h1>
+          <p id="brandSubtitle" class="hide-visually"></p>
+        </div>
+      </div>
+
+      <div class="search">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="searchInput" placeholder="Buscar vídeos..." />
+      </div>
+
+      <div class="session">
+        <button class="btn btn-ghost" id="themeToggleBtn" aria-label="Alternar Tema" style="padding: 10px; border-radius: 50%; width: 40px; height: 40px;">
+          <svg id="themeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+        </button>
+
+        <div class="session-info hide-visually">
+            <span id="sessionText">Deslogado</span>
+            <span class="dot" id="sessionDot"></span>
+        </div>
+        <button class="btn btn-primary" id="authBtn">Entrar</button>
+        <button class="btn btn-ghost hidden" id="logoutBtn">Sair</button>
+      </div>
+    </header>
+
+    <section class="content">
+      <aside class="sidebar">
+        
+        <div class="section">
+          <div class="section-title"><span>Abas Principais</span></div>
+          <div class="pill-list" id="mainTabs">
+            <button class="chip active" data-tab="vods">VODS</button>
+            <button class="chip" data-tab="reacts">REACTS</button>
+            <button class="chip" data-tab="shorts">VÍDEOS CURTOS</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span>Filtro de Categoria</span></div>
+          <div class="pill-list" id="categoryPills"></div>
+          <p class="muted hide-visually" id="categoryEmptyHelp" style="font-size: 13px;">Sem categorias.</p>
+        </div>
+
+        <div class="section manager-only hidden" id="managerPanel">
+          <div class="section-title"><span>Gerenciar</span></div>
+          <button class="btn btn-primary" id="uploadBtnPanel" style="width: 100%; margin-bottom: 12px;">+ Adicionar Vídeo</button>
+          
+          <div id="creatorOnlyTools" class="creator-only hidden">
+            <div class="field" style="margin-top: 16px;">
+              <label for="newCategoryName" style="color: var(--muted); font-size: 11px;">Nova Categoria</label>
+              <div style="display:flex;gap:8px;">
+                <input id="newCategoryName" class="input" placeholder="Nome..." />
+                <button class="btn btn-ghost" id="createCategoryBtn" style="padding: 10px 14px;">Criar</button>
+              </div>
+            </div>
+            <div id="categoryManager" style="font-size: 13px; display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="grid-toolbar">
+          <div>
+            <h2 id="currentTabTitle" style="font-size: 18px; font-weight: 600;">VODS</h2>
+            <p id="resultsLabel" class="muted" style="font-size: 14px; margin-top: 4px;">Faça login para visualizar.</p>
+          </div>
+          <div class="sorts">
+            <button class="sort-btn active" data-sort="newest">Recentes</button>
+            <button class="sort-btn" data-sort="oldest">Antigos</button>
+            <button class="sort-btn" data-sort="az">A-Z</button>
+          </div>
+        </div>
+
+        <div class="video-grid" id="videoGrid"></div>
+      </main>
+    </section>
+
+  </div>
+
+  <div class="modal-overlay auth-gate open" id="authModal">
+    <div class="modal">
+      <div class="modal-body">
+        <div class="auth-intro">
+          <div class="auth-badge">
+             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"></path></svg>
+          </div>
+          <h3 class="auth-title">Acessar Plataforma</h3>
+          <p class="auth-copy">Faça login para gerenciar ou visualizar o conteúdo.</p>
+        </div>
+        
+        <div class="tabs">
+          <button class="tab active" data-auth-tab="user">Espectador</button>
+          <button class="tab" data-auth-tab="editor">Editor</button>
+          <button class="tab" data-auth-tab="creator">Criador</button>
+        </div>
+
+        <div id="userAuthBox">
+          <div class="field">
+            <label>Usuário</label>
+            <input class="input" id="userName" placeholder="Digite seu usuário">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input class="input" id="userPass" type="password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div id="editorAuthBox" class="hidden">
+          <div class="field">
+            <label>Usuário Editor</label>
+            <input class="input" id="editorUser" placeholder="Digite seu usuário">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input class="input" id="editorPass" type="password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div id="creatorAuthBox" class="hidden">
+          <div class="field">
+            <label>Usuário Criador</label>
+            <input class="input" id="creatorUser" placeholder="Digite seu usuário">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input class="input" id="creatorPass" type="password" placeholder="••••••••">
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" id="authSubmitBtn" style="width: 100%; margin-top: 12px; padding: 12px; font-size: 15px;">Entrar no Sistema</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Adicionar Arquivo</h3>
+        <button class="close" data-close="uploadModal">×</button>
+      </div>
+      <div class="modal-body">
+        
+        <div class="field">
+          <label>Aba de Destino</label>
+          <select class="select" id="vodTabTarget">
+            <option value="vods">VODS (Lives completas)</option>
+            <option value="reacts">REACTS (Canal de Cortes/React)</option>
+            <option value="shorts">VÍDEOS CURTOS (TikTok/Shorts)</option>
+          </select>
+          <span id="editorLockWarning" class="muted hidden" style="font-size: 12px; color: var(--danger);">*Editores só podem enviar para Vídeos Curtos.</span>
+        </div>
+
+        <div class="field">
+          <label>Título do Vídeo</label>
+          <input class="input" id="vodTitle" placeholder="Ex: Título incrível">
+        </div>
+        <div class="field">
+          <label>Categoria (Opcional)</label>
+          <select class="select" id="vodCategory"><option value="">Sem categoria</option></select>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="field">
+              <label>Arquivo de Vídeo</label>
+              <div class="drop" id="videoDrop">
+                <input type="file" id="videoFile" accept="video/*">
+                <strong>Selecionar Vídeo</strong>
+                <span>MP4, MOV, MKV</span>
+              </div>
+              <div class="muted" id="videoFileChip" style="font-size:12px; margin-top:8px;"></div>
+            </div>
+
+            <div class="field">
+              <label>Thumbnail (Capa)</label>
+              <div class="drop" id="thumbDrop">
+                <input type="file" id="thumbFile" accept="image/*">
+                <strong>Selecionar Imagem</strong>
+                <span>JPG, PNG</span>
+              </div>
+              <div class="muted" id="thumbFileChip" style="font-size:12px; margin-top:8px;"></div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="uploadModal">Cancelar</button>
+        <button class="btn btn-primary" id="saveVodBtn">Publicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="playerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="playerModalTitle" style="display:none;"></h3>
+        <div style="flex:1"></div>
+        <div style="display:flex; gap:12px;">
+            <a class="btn btn-primary hidden" id="downloadBtn" download>Fazer Download</a>
+            <button class="btn btn-danger hidden creator-only-player" id="deleteVodBtn">Excluir</button>
+            <button class="close" data-close="playerModal">×</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 0;">
+        <div class="player-wrap">
+          <div class="player">
+            <video id="playerVideo" controls autoplay></video>
+            <div style="padding: 24px;">
+                <h2 id="playerTitle"></h2>
+                <div class="player-meta" id="playerMeta"></div>
+                <div class="player-desc" id="playerDesc"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (() => {
+      const DB_NAME = 'raphumi_vods_db';
+      const DB_VERSION = 1;
+      const STORE = 'files';
+      const STORAGE = { users: 'raphumi_users', session: 'raphumi_session', vods: 'raphumi_vods_meta', categories: 'raphumi_categories' };
+
+      const tabNames = { 'vods': 'VODS', 'reacts': 'REACTS', 'shorts': 'VÍDEOS CURTOS' };
+
+      const state = {
+        session: null, users: [], vods: [], categories: [],
+        currentTab: 'vods', 
+        filterCategory: '', sort: 'newest', search: '', playerId: null,
+        authTab: 'user', videoFile: null, thumbFile: null,
+      };
+
+      const els = {
+        authBtn: document.getElementById('authBtn'), logoutBtn: document.getElementById('logoutBtn'),
+        resultsLabel: document.getElementById('resultsLabel'), categoryPills: document.getElementById('categoryPills'),
+        categoryManager: document.getElementById('categoryManager'), vodCategory: document.getElementById('vodCategory'),
+        videoGrid: document.getElementById('videoGrid'), searchInput: document.getElementById('searchInput'), 
+        managerPanel: document.getElementById('managerPanel'), creatorOnlyTools: document.getElementById('creatorOnlyTools'),
+        uploadBtnPanel: document.getElementById('uploadBtnPanel'), createCategoryBtn: document.getElementById('createCategoryBtn'), 
+        newCategoryName: document.getElementById('newCategoryName'), authModal: document.getElementById('authModal'),
+        uploadModal: document.getElementById('uploadModal'), playerModal: document.getElementById('playerModal'), 
+        authSubmitBtn: document.getElementById('authSubmitBtn'), userAuthBox: document.getElementById('userAuthBox'), 
+        editorAuthBox: document.getElementById('editorAuthBox'), creatorAuthBox: document.getElementById('creatorAuthBox'), 
+        userName: document.getElementById('userName'), userPass: document.getElementById('userPass'), 
+        editorUser: document.getElementById('editorUser'), editorPass: document.getElementById('editorPass'),
+        creatorUser: document.getElementById('creatorUser'), creatorPass: document.getElementById('creatorPass'),
+        vodTitle: document.getElementById('vodTitle'), vodTabTarget: document.getElementById('vodTabTarget'),
+        editorLockWarning: document.getElementById('editorLockWarning'),
+        videoFile: document.getElementById('videoFile'), thumbFile: document.getElementById('thumbFile'),
+        videoFileChip: document.getElementById('videoFileChip'), thumbFileChip: document.getElementById('thumbFileChip'), 
+        saveVodBtn: document.getElementById('saveVodBtn'), playerVideo: document.getElementById('playerVideo'),
+        playerTitle: document.getElementById('playerTitle'), playerMeta: document.getElementById('playerMeta'), 
+        downloadBtn: document.getElementById('downloadBtn'), deleteVodBtn: document.getElementById('deleteVodBtn'), 
+        toastWrap: document.getElementById('toastWrap'), currentTabTitle: document.getElementById('currentTabTitle')
+      };
+
+      let db = null;
+
+      function uid(prefix='id'){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+      function saveJSON(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+      function loadJSON(key, fallback){ try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } }
+      function esc(s=''){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+      function toast(msg, type='success'){
+        const node = document.createElement('div');
+        node.className = `toast ${type === 'error' ? 'error' : type}`;
+        node.textContent = msg;
+        els.toastWrap.appendChild(node);
+        setTimeout(() => { node.style.opacity = '0'; node.style.transform = 'translateY(10px) scale(0.95)'; node.style.transition = 'all .3s ease'; }, 3000);
+        setTimeout(() => node.remove(), 3300);
+      }
+
+      function openModal(id){ document.getElementById(id).classList.add('open'); }
+      function closeModal(id){ 
+        document.getElementById(id).classList.remove('open');
+        if(id === 'playerModal') els.playerVideo.pause();
+      }
+      function closeAllModals(){ ['authModal','uploadModal','playerModal'].forEach(closeModal); }
+
+      function setSessionVisual(){
+        const active = !!state.session;
+        const role = state.session ? state.session.role : null;
+
+        els.authBtn.classList.toggle('hidden', active);
+        els.logoutBtn.classList.toggle('hidden', !active);
+        
+        const canUpload = role === 'creator' || role === 'editor';
+        const isCreator = role === 'creator';
+
+        els.managerPanel.classList.toggle('hidden', !canUpload);
+        els.creatorOnlyTools.classList.toggle('hidden', !isCreator);
+        document.querySelectorAll('.creator-only-player').forEach(el => el.classList.toggle('hidden', !isCreator));
+      }
+
+      function renderStats(listLength){
+        els.resultsLabel.textContent = state.session ? `${listLength} arquivos na aba.` : 'Faça login para visualizar.';
+      }
+
+      function categoryName(id){
+        const cat = state.categories.find(c => c.id === id);
+        return cat ? cat.name : 'Geral';
+      }
+
+      function syncSelects(){
+        const options = ['<option value="">Sem categoria</option>'].concat(state.categories.map(cat => `<option value="${cat.id}">${esc(cat.name)}</option>`)).join('');
+        els.vodCategory.innerHTML = options;
+      }
+
+      function renderCategories(){
+        const vTab = state.vods.filter(v => (v.tab || 'vods') === state.currentTab);
+        
+        const pills = [];
+        pills.push(`<button class="chip ${!state.filterCategory ? 'active' : ''}" data-cat="">Todas <span class="count">${vTab.length}</span></button>`);
+        
+        state.categories.forEach(cat => {
+          const count = vTab.filter(v => v.categoryId === cat.id).length;
+          if (count > 0 || state.session?.role === 'creator') {
+              pills.push(`<button class="chip ${state.filterCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">${esc(cat.name)} <span class="count">${count}</span></button>`);
+          }
+        });
+        els.categoryPills.innerHTML = pills.join('');
+
+        if (state.session && state.session.role === 'creator') {
+          els.categoryManager.innerHTML = state.categories.map(cat => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border)">
+              <span>${esc(cat.name)}</span>
+              <button class="btn btn-ghost" style="padding:4px 8px; font-size:12px; color:var(--danger)" data-del-cat="${cat.id}">Excluir</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function filterAndSortVodList(){
+        let list = state.vods.filter(v => (v.tab || 'vods') === state.currentTab);
+        
+        if (state.search){
+          const q = state.search.toLowerCase();
+          list = list.filter(v => (v.title || '').toLowerCase().includes(q) || categoryName(v.categoryId).toLowerCase().includes(q));
+        }
+        if (state.filterCategory) list = list.filter(v => v.categoryId === state.filterCategory);
+        
+        if (state.sort === 'newest') list.sort((a,b) => b.createdAt - a.createdAt);
+        if (state.sort === 'oldest') list.sort((a,b) => a.createdAt - b.createdAt);
+        if (state.sort === 'az') list.sort((a,b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+        return list;
+      }
+
+      async function hydrateFileUrl(fileKey){
+        const blob = await dbGet(fileKey);
+        return blob ? URL.createObjectURL(blob) : '';
+      }
+
+      async function hydrateVods(){
+        for (const vod of state.vods){
+          if (!vod.videoUrl) vod.videoUrl = await hydrateFileUrl(vod.videoKey);
+          if (vod.thumbKey && !vod.thumbUrl) vod.thumbUrl = await hydrateFileUrl(vod.thumbKey);
+        }
+      }
+
+      function renderVods(){
+        const list = filterAndSortVodList();
+        renderStats(list.length);
+        
+        if (!state.session){
+          els.videoGrid.innerHTML = `<div class="empty"><h3>Acesso Restrito</h3><p>Faça login para navegar e baixar os arquivos da biblioteca.</p></div>`;
+          return;
+        }
+        if (!list.length){
+          els.videoGrid.innerHTML = `<div class="empty"><h3>Nenhum vídeo nesta aba</h3><p>Sua biblioteca está vazia ou nenhum vídeo corresponde ao filtro atual.</p></div>`;
+          return;
+        }
+
+        els.videoGrid.innerHTML = list.map(vod => {
+          const cat = categoryName(vod.categoryId);
+          const date = new Date(vod.createdAt).toLocaleDateString('pt-BR');
+          const thumb = vod.thumbUrl
+            ? `<img src="${vod.thumbUrl}" alt="${esc(vod.title)}">`
+            : `<div class="fallback"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"></path></svg></div>`;
+          return `
+            <article class="card" data-open-vod="${vod.id}">
+              <div class="thumb">
+                ${thumb}
+                <div class="badge">${cat}</div>
+              </div>
+              <div class="card-body">
+                <div class="title">${esc(vod.title)}</div>
+                <div class="date">${date}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function renderAll(){
+        await hydrateVods();
+        document.body.classList.toggle('authenticated', !!state.session);
+        if (state.session) closeModal('authModal');
+        else openModal('authModal');
+        setSessionVisual();
+        syncSelects();
+        renderCategories();
+        renderVods();
+      }
+
+      function seedData(){
+        state.users = loadJSON(STORAGE.users, []);
+        state.vods = loadJSON(STORAGE.vods, []);
+        state.categories = loadJSON(STORAGE.categories, []);
+        state.session = loadJSON(STORAGE.session, null);
+
+        const requiredUsers = [
+          { role: 'creator', username: 'raphumicreator', password: 'raphumi123@', displayName: 'Criador' },
+          { role: 'editor', username: 'raphumieditor', password: 'editor123@', displayName: 'Editor' },
+          { role: 'user', username: 'User01', password: 'usuario123', displayName: 'Espectador' },
+        ];
+
+        requiredUsers.forEach(def => {
+          const existing = state.users.find(u => u.role === def.role);
+          if (existing) { existing.username = def.username; existing.password = def.password; } 
+          else { state.users.push({ id: uid('usr'), ...def }); }
+        });
+        saveJSON(STORAGE.users, state.users);
+      }
+
+      function persist(){
+        saveJSON(STORAGE.users, state.users);
+        saveJSON(STORAGE.vods, state.vods.map(({videoUrl,thumbUrl,...rest}) => rest));
+        saveJSON(STORAGE.categories, state.categories);
+        saveJSON(STORAGE.session, state.session);
+      }
+
+      function openAuth(defaultTab='user'){
+        state.authTab = defaultTab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.authTab === defaultTab));
+        els.userAuthBox.classList.toggle('hidden', defaultTab !== 'user');
+        els.editorAuthBox.classList.toggle('hidden', defaultTab !== 'editor');
+        els.creatorAuthBox.classList.toggle('hidden', defaultTab !== 'creator');
+        
+        els.userName.value = ''; els.userPass.value = '';
+        els.editorUser.value = ''; els.editorPass.value = '';
+        els.creatorUser.value = ''; els.creatorPass.value = '';
+        
+        openModal('authModal');
+      }
+
+      function openUpload(){
+        if (!state.session) return toast('Acesso negado.', 'error');
+        if (state.session.role === 'user') return toast('Espectadores não têm permissão de upload.', 'error');
+
+        state.videoFile = null; state.thumbFile = null;
+        els.vodTitle.value = ''; els.vodCategory.value = '';
+        els.videoFile.value = ''; els.thumbFile.value = '';
+        els.videoFileChip.textContent = ''; els.thumbFileChip.textContent = '';
+        
+        if (state.session.role === 'editor') {
+           els.vodTabTarget.value = 'shorts';
+           els.vodTabTarget.disabled = true;
+           els.editorLockWarning.classList.remove('hidden');
+        } else {
+           els.vodTabTarget.disabled = false;
+           els.vodTabTarget.value = state.currentTab;
+           els.editorLockWarning.classList.add('hidden');
+        }
+
+        openModal('uploadModal');
+      }
+
+      async function dbOpen(){
+        if (db) return db;
+        db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'key' }); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return db;
+      }
+
+      async function dbPut(key, blob){
+        const d = await dbOpen();
+        return new Promise((resolve, reject) => {
+          const tx = d.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put({ key, blob });
+          tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbGet(key){
+        const d = await dbOpen();
+        return new Promise((resolve, reject) => {
+          const tx = d.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbDelete(key){
+        const d = await dbOpen();
+        return new Promise((resolve, reject) => {
+          const tx = d.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function saveVod(){
+        const title = els.vodTitle.value.trim();
+        const tabTarget = els.vodTabTarget.value;
+
+        if (state.session.role === 'editor' && tabTarget !== 'shorts') {
+            return toast('Editores só podem enviar na aba Vídeos Curtos.', 'error');
+        }
+        if (!title) return toast('Escreva um título.', 'error');
+        if (!state.videoFile) return toast('Selecione um vídeo.', 'error');
+
+        els.saveVodBtn.textContent = "Salvando...";
+        els.saveVodBtn.disabled = true;
+
+        const id = uid('vod');
+        const videoKey = `vod:${id}:video`;
+        const thumbKey = state.thumbFile ? `vod:${id}:thumb` : '';
+
+        await dbPut(videoKey, state.videoFile);
+        if (state.thumbFile) await dbPut(thumbKey, state.thumbFile);
+
+        const vod = {
+          id, title, categoryId: els.vodCategory.value || '', createdAt: Date.now(),
+          tab: tabTarget,
+          videoKey, thumbKey, fileName: state.videoFile.name, createdBy: state.session.username,
+          videoUrl: URL.createObjectURL(state.videoFile), thumbUrl: state.thumbFile ? URL.createObjectURL(state.thumbFile) : ''
+        };
+
+        state.vods.unshift(vod);
+        persist(); await renderAll();
+        
+        els.saveVodBtn.textContent = "Publicar";
+        els.saveVodBtn.disabled = false;
+        closeModal('uploadModal'); toast('Vídeo publicado com sucesso!');
+      }
+
+      function openPlayer(vodId){
+        const vod = state.vods.find(v => v.id === vodId);
+        if (!vod) return;
+        state.playerId = vodId;
+        els.playerTitle.textContent = vod.title;
+        els.playerMeta.innerHTML = `<span>${tabNames[vod.tab || 'vods']}</span> • <span>${categoryName(vod.categoryId)}</span> • <span>${new Date(vod.createdAt).toLocaleDateString('pt-BR')}</span>`;
+        els.playerVideo.src = vod.videoUrl || '';
+        
+        if (state.session){
+          els.downloadBtn.classList.remove('hidden');
+          els.downloadBtn.href = vod.videoUrl || '#';
+          els.downloadBtn.download = vod.fileName || `${vod.title}.mp4`;
+        }
+        openModal('playerModal');
+      }
+
+      async function deleteVod(vodId){
+        if (state.session.role !== 'creator') return toast('Sem permissão para deletar.', 'error');
+        const vod = state.vods.find(v => v.id === vodId);
+        if (!vod || !confirm(`Excluir "${vod.title}" permanentemente?`)) return;
+        await dbDelete(vod.videoKey);
+        if (vod.thumbKey) await dbDelete(vod.thumbKey);
+        state.vods = state.vods.filter(v => v.id !== vodId);
+        persist(); await renderAll(); closeModal('playerModal'); toast('Vídeo apagado.');
+      }
+
+      function createCategory(){
+        const name = els.newCategoryName.value.trim();
+        if (!name) return toast('Digite um nome.', 'error');
+        state.categories.unshift({ id: uid('cat'), name });
+        els.newCategoryName.value = ''; persist(); renderCategories(); syncSelects(); toast('Categoria criada!');
+      }
+
+      function deleteCategory(catId){
+        if (!confirm('Apagar categoria? (Não exclui os vídeos dela)')) return;
+        state.categories = state.categories.filter(c => c.id !== catId);
+        state.vods.forEach(v => { if (v.categoryId === catId) v.categoryId = ''; });
+        persist(); syncSelects(); renderCategories(); renderVods();
+      }
+
+      function login(role){
+        const isUser = role === 'user';
+        const isEditor = role === 'editor';
+        
+        const userField = isUser ? els.userName : (isEditor ? els.editorUser : els.creatorUser);
+        const passField = isUser ? els.userPass : (isEditor ? els.editorPass : els.creatorPass);
+        
+        const user = userField.value.trim();
+        const pass = passField.value.trim();
+        
+        const validUser = isUser ? 'User01' : (isEditor ? 'raphumieditor' : 'raphumicreator');
+        const validPass = isUser ? 'usuario123' : (isEditor ? 'editor123@' : 'raphumi123@');
+
+        if (user !== validUser || pass !== validPass) return toast('Credenciais inválidas.', 'error');
+
+        const displayNames = { user: 'Espectador', editor: 'Editor', creator: 'Criador' };
+        state.session = state.users.find(u => u.role === role) || { role, username: validUser, displayName: displayNames[role] };
+        persist(); toast(`Bem-vindo, ${state.session.displayName}!`); closeModal('authModal'); renderAll();
+      }
+
+      async function init(){
+        await dbOpen(); seedData(); await renderAll();
+
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        let currentTheme = localStorage.getItem('raphumi_theme') || 'dark';
+
+        function applyTheme(theme) {
+          if (theme === 'light') {
+            document.body.classList.add('light-theme');
+            themeIcon.innerHTML = `<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-11.314l.707.707m11.314 11.314l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z"></path>`;
+          } else {
+            document.body.classList.remove('light-theme');
+            themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>`;
+          }
+          localStorage.setItem('raphumi_theme', theme);
+        }
+
+        applyTheme(currentTheme);
+        themeToggleBtn.addEventListener('click', () => {
+          currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+          applyTheme(currentTheme);
+        });
+
+        els.authBtn.addEventListener('click', () => openAuth('user'));
+        els.logoutBtn.addEventListener('click', () => { state.session = null; persist(); renderAll(); });
+        els.uploadBtnPanel.addEventListener('click', openUpload);
+        els.createCategoryBtn.addEventListener('click', createCategory);
+        els.saveVodBtn.addEventListener('click', saveVod);
+
+        els.authSubmitBtn.addEventListener('click', () => login(state.authTab));
+        document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.authTab = btn.dataset.authTab;
+            document.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b === btn));
+            els.userAuthBox.classList.toggle('hidden', state.authTab !== 'user');
+            els.editorAuthBox.classList.toggle('hidden', state.authTab !== 'editor');
+            els.creatorAuthBox.classList.toggle('hidden', state.authTab !== 'creator');
+          });
+        });
+
+        document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+        document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
+
+        els.searchInput.addEventListener('input', e => { state.search = e.target.value; renderVods(); });
+        document.querySelectorAll('.sort-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.sort = btn.dataset.sort;
+          document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderVods();
+        }));
+
+        document.getElementById('mainTabs').addEventListener('click', e => {
+            const btn = e.target.closest('[data-tab]');
+            if(!btn) return;
+            state.currentTab = btn.dataset.tab;
+            state.filterCategory = ''; 
+            
+            document.querySelectorAll('#mainTabs .chip').forEach(b => b.classList.toggle('active', b === btn));
+            els.currentTabTitle.textContent = tabNames[state.currentTab];
+            renderCategories(); renderVods();
+        });
+
+        els.categoryPills.addEventListener('click', e => {
+          const btn = e.target.closest('.chip');
+          if (!btn) return;
+          state.filterCategory = btn.dataset.cat || '';
+          renderCategories(); renderVods();
+        });
+
+        els.categoryManager.addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-cat]');
+          if (delBtn) deleteCategory(delBtn.dataset.delCat);
+        });
+
+        ['video', 'thumb'].forEach(type => {
+          els[`${type}File`].addEventListener('change', e => {
+            const file = e.target.files[0];
+            state[`${type}File`] = file || null;
+            els[`${type}FileChip`].textContent = file ? file.name : '';
+          });
+        });
+
+        document.body.addEventListener('click', e => {
+          const card = e.target.closest('[data-open-vod]');
+          if (card) openPlayer(card.dataset.openVod);
+          const delBtn = e.target.closest('#deleteVodBtn');
+          if (delBtn) deleteVod(state.playerId);
+        });
+      }
+
+      init().catch(console.error);
+    })();
+  </script>
+</body>
+</html>
